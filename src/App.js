@@ -11,13 +11,6 @@ import { createBrowserHistory } from 'history';
 
 const history = createBrowserHistory();
 
-// Check if the URL has the original path as a query parameter
-const originalPath = window.location.search.substr(1);
-
-if (originalPath) {
-  history.replace('/' + originalPath);
-}
-
 function ScrollToTop() {
     const { pathname } = useLocation();
     useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
