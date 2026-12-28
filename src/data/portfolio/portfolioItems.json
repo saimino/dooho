@@ -1,5 +1,39 @@
 [
     {
+        "logo": "R",
+        "accent": "#2f74d0",
+        "gradient": "linear-gradient(120deg,#1f5fb8,#4f97ee 58%,#bcdcff)",
+        "title": "VLM Reasoning: Finding Events in CCTV Video",
+        "period": "Personal project · Dec 2026 ~ Present",
+        "links": {},
+        "heroTitle": "Video → Event",
+        "heroSub": "Reasoning with a small VLM, no extra training",
+        "overview": "A project that finds events such as falls in CCTV video with a small vision-language model (<b>Qwen3.5-4B</b>), without extra training. A person writes only one sentence per event. Every 3 seconds the model reasons about the video and answers <b>yes, no, or cannot be determined</b>.",
+        "roles": [
+            "<b>Reasoning before the answer</b>: the model first writes what happens in the video in order, then answers the same question again with those notes. On 48 development cases, correct results went from <b>36 to 41</b> compared with asking once, and false alarms went from <b>6 to 2</b> out of the 23 cases without the event.",
+            "<b>A second look when unsure</b>: if the two answers differ or the model cannot tell, it chooses the part to look at again and answers from that part at a higher frame rate. Cases that are still unclear go to a person.",
+            "<b>Same conditions for every method</b>: all methods use the same instruction, and I wrote down the rule for choosing a method before looking at the results. The final check on a separate set of 49 cases is still to be done."
+        ],
+        "rolesTitle": "What I Did"
+    },
+    {
+        "logo": "Q",
+        "accent": "#c8621a",
+        "gradient": "linear-gradient(120deg,#b9540f,#f0923a 58%,#fbd3a0)",
+        "title": "VLM Quantization: Qwen2.5-VL-3B at 3 Bits",
+        "period": "Team research (QuantLAB) · Oct 2026 ~ Present",
+        "links": {},
+        "heroTitle": "BF16 → W3A3",
+        "heroSub": "3-bit post-training quantization of a VLM",
+        "overview": "Research on post-training quantization of a vision-language model. The language decoder of <b>Qwen2.5-VL-3B</b> is quantized to <b>3-bit weights and 3-bit activations (W3A3)</b>, with a few outlier channels kept at 8 bits, and evaluated on six benchmarks (29,693 items).",
+        "roles": [
+            "<b>Smaller model without extra branches</b>: SplitQ, the method we started from, adds 16-bit low-rank branches to recover accuracy. Calibrating without them cut the decoder weights from <b>1.66 GB to 1.16 GB</b> by calculation (5.55 GB before quantization), while the six-benchmark average went from <b>67.69 to 66.28</b> (71.50 before quantization).",
+            "<b>Channel selection and calibration</b>: compared about 20 ways to choose outlier channels for image and text tokens and to calibrate the model, all on the full six benchmarks. The highest W3A3 average without the branches was <b>67.09</b>.",
+            "<b>Checking the noise</b>: in one setting, calibrating twice with the same code changed the average by <b>1.61 points</b>, as large as the gap between most methods. Since then I compare new methods against this difference."
+        ],
+        "rolesTitle": "What I Did"
+    },
+    {
         "logo": "M",
         "accent": "#6a5be2",
         "gradient": "linear-gradient(120deg,#5b4bd4,#8f7bff 55%,#c9b8ff)",
@@ -54,25 +88,5 @@
         "heroImgOnGradient": true,
         "heroLeft": "Text",
         "heroRight": "Image"
-    },
-    {
-        "logo": "Q",
-        "accent": "#c8621a",
-        "gradient": "linear-gradient(120deg,#b9540f,#f0923a 58%,#fbd3a0)",
-        "title": "Qwen3-0.6B Quantization",
-        "period": "Personal study · Aug 2026",
-        "links": {
-            "File": "https://saimino.github.io/dooho/assets/pdf/DoohoChoi_Quantization.pdf"
-        },
-        "heroTitle": "FP16 → W4",
-        "heroSub": "Personal study on post-training quantization",
-        "overview": "A personal study project on post-training quantization. I compressed <b>Qwen3-0.6B</b> to about a quarter of its FP16 size with 4-bit weights, trying common methods such as <b>RTN, GPTQ, and AWQ</b> to see how they behave on a small LLM.",
-        "roles": [
-            "<b>Simple choices mattered most.</b> Group size and the clipping range changed the results more than any of the more complex methods I tried.",
-            "<b>One metric is not enough.</b> A quantized model scored above FP16 on MMLU while its perplexity got worse, so I learned to read several metrics together.",
-            "<b>Small models make noisy benchmarks.</b> On a 0.6B model, any small change flipped about a fifth of the MMLU answers, so I compared averages over several seeds instead of single runs.",
-            "<b>Activations are harder than weights.</b> A few outlier channels were thousands of times larger than the rest, which made 4-bit activations break down."
-        ],
-        "rolesTitle": "What I Learned"
     }
 ]
