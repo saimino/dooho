@@ -133,45 +133,61 @@ html { overflow-y: scroll; }
 }
 
 /* ---------- print: hide sidebar, full-width content ---------- */
+/* print: A4, sized so that the Home page fills four pages */
+@page { size: A4; margin: 11mm 12mm 10mm; }
+
 @media print {
     html {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
+    html, body { font-size: 14.2px !important; }
 
     body { background: #fff; }
 
     .sidebar { display: none !important; }
 
-    /* Chrome rasterizes box-shadows into gray bitmaps in PDF output */
-    .portfolio .portfolio-logo { box-shadow: none !important; }
-
     .layout {
         display: block;
         max-width: none;
-        padding: 0 0.5rem;
+        padding: 0;
+    }
+    .layout-content { padding-top: 0; }
+    .spacer.p-bottom-lg { padding-bottom: 1.2rem !important; }
+    #footer, #footer * { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+
+    .intro-body,
+    .portfolio .portfolio-overview,
+    .other-projects .op-desc { line-height: 1.55 !important; }
+
+    .intro .star-list { margin-bottom: 1.6rem; }
+    .star-list li { break-inside: avoid; margin-bottom: 0.32rem !important; }
+
+    /* project cards: head, hero and overview stay together, the role list may continue on the next page */
+    .portfolio {
+        .portfolio-item { padding-top: 0.8rem; margin-bottom: 1.1rem !important; }
+        .portfolio-item h6 { break-after: avoid; margin-top: 0.8rem !important; margin-bottom: 0.35rem !important; }
+        .portfolio-head { flex-wrap: nowrap; break-inside: avoid; break-after: avoid; }
+        .portfolio-titlebox { flex: 1 1 0; }
+        .portfolio-titlebox h5 { font-size: 1.22rem !important; }
+        /* Chrome rasterizes box-shadows into gray bitmaps in PDF output */
+        .portfolio-logo { width: 46px; height: 46px; font-size: 1.2rem; box-shadow: none !important; }
+        .portfolio-hero { break-inside: avoid; break-after: avoid; margin: 0.8rem 0 1rem !important; }
+        .portfolio-hero:not(.portfolio-hero-img) { height: 7rem !important; min-height: 0 !important; margin: 1rem 0 1.3rem !important; }
+        .portfolio-overview { break-inside: avoid; }
     }
 
-    .layout-content { padding-top: 0.5rem; }
-
-    .other-projects .op-filter { display: none !important; }
-
-    .publicationTable-item,
-    .op-item,
-    .portfolio-head { break-inside: avoid; }
-
-    /* PDF page breaks: keep "My Role" whole, start publications on a new page */
-    .portfolio .portfolio-role { break-inside: avoid; page-break-inside: avoid; }
-    /* keep each project card whole; padding stops the title's line-height crop leaking to the previous page */
-    /* cards may split, but only before My Role; head, hero and overview stay together */
-    .portfolio .portfolio-item { padding-top: 0.8rem; margin-bottom: 2rem !important; }
-    .portfolio .portfolio-head, .portfolio .portfolio-links { break-after: avoid; }
-    .portfolio .portfolio-hero { break-inside: avoid; break-after: avoid; }
-    .portfolio .portfolio-overview { break-inside: avoid; }
-    .portfolio .portfolio-item h6 { break-after: avoid; }
-    .portfolio .portfolio-hero:not(.portfolio-hero-img) { height: 6rem !important; min-height: 0 !important; margin-top: 1rem !important; }
     /* padding keeps the heading's negative line-height crop from leaking onto the previous page */
-    .other-projects .op-item { padding-top: 0.6rem; }
-    .other-projects h4,
-    .other-projects .op-group-title { break-after: avoid; page-break-after: avoid; }
+    .other-projects {
+        .op-filter { display: none !important; }
+        h4, .op-group-title { break-after: avoid; page-break-after: avoid; }
+        .op-group-title { margin: 1.5rem 0 0.4rem !important; }
+        .op-item { break-inside: avoid; padding-top: 0.35rem; margin-bottom: 1.3rem !important; }
+        .op-head { flex-wrap: nowrap; }
+        .op-period { white-space: nowrap; }
+        /* publications: links beside the title instead of on their own line */
+        .op-pub { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
+        .op-pub > * { grid-column: 1; }
+        .op-pub .op-links { grid-column: 2; grid-row: 1; margin-top: 0; flex-wrap: nowrap; align-items: baseline; }
+    }
 }
