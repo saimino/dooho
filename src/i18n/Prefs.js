@@ -10,7 +10,7 @@ const PrefsContext = createContext(null);
 const initialTheme = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 
 export const PrefsProvider = ({children}) => {
-    const [lang, setLang] = useState(() => read('lang') === 'en' ? 'en' : 'ko');
+    const [lang, setLang] = useState(() => read('lang') === 'ko' ? 'ko' : 'en');
     const [theme, setTheme] = useState(initialTheme);
 
     useEffect(() => {
