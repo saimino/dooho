@@ -8,12 +8,12 @@
         "links": {},
         "heroTitle": "Vision-Language Models",
         "heroSub": "영상 리즈닝과 3비트 양자화",
-        "overview": "시각 언어 모델(VLM)을 두 방향으로 다룹니다. <b style=\"white-space:nowrap\">Qwen3.5-4B</b>로 영상에서 이벤트를 찾는 <b>리즈닝</b>과, <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b>를 3비트로 줄이는 <b>양자화</b>입니다.",
+        "overview": "VLM을 두 방향으로 다룹니다. <b style=\"white-space:nowrap\">Qwen3.5-4B</b>로 영상에서 이벤트를 찾는 <b>리즈닝</b>과, <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b>를 3비트로 줄이는 <b>양자화</b>입니다.",
         "cases": [
             {
                 "title": "영상에서 이벤트 찾기",
                 "meta": "개인 프로젝트",
-                "summary": "이벤트 문장 하나로 영상에서 그 이벤트를 찾아 알리며, 잘못된 알림을 49건에서 20건으로 줄였습니다.",
+                "summary": "이벤트 문장 하나로 영상에서 그 이벤트를 찾는 프로젝트를 했고, 잘못된 알림을 기존 방법의 49건에서 20건으로 줄였습니다.",
                 "preview": {
                     "img": "vlm_video_preview.webp",
                     "alt": "사람이 넘어지는 영상의 장면 네 개와 모델의 attention"
@@ -152,7 +152,7 @@
             {
                 "title": "3비트 양자화",
                 "meta": "팀 연구 (QuantLAB)",
-                "summary": "시각 언어 모델을 가중치당 3.34비트로 줄이면서 양자화 전 점수의 최대 93.3%를 유지했습니다.",
+                "summary": "VLM을 가중치당 3.34비트로 줄이면서 양자화 전 점수의 최대 93.3%를 유지했습니다.",
                 "preview": {
                     "img": "vlm_quant_preview.png",
                     "alt": "가중치당 비트 수와 양자화 후 점수 유지율을 비교한 막대그래프"

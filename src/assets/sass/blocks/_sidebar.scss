@@ -10,9 +10,9 @@ html { overflow-y: scroll; }
     display: flex;
     align-items: flex-start;
     gap: 3rem;
-    max-width: 1340px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding: 0 3rem;
 }
 
 .sidebar {
@@ -110,6 +110,11 @@ html { overflow-y: scroll; }
     }
 }
 
+/* narrower windows: smaller margins, so tables in the content keep their width */
+@media #{$media_xl} {
+    .layout { gap: 2rem; padding: 0 2rem; }
+}
+
 @media (max-width: 899.98px) {
     .layout {
         flex-direction: column;
@@ -134,7 +139,7 @@ html { overflow-y: scroll; }
 
 /* ---------- print: hide sidebar, full-width content ---------- */
 /* print: A4, sized so that the Home page fills four pages */
-@page { size: A4; margin: 11mm 12mm 10mm; }
+@page { size: A4; margin: 11mm 15mm 10mm; }
 
 @media print {
     html {

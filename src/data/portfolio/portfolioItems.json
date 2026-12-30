@@ -8,12 +8,12 @@
         "links": {},
         "heroTitle": "Vision-Language Models",
         "heroSub": "Reasoning over video and 3-bit quantization",
-        "overview": "Two lines of work on vision-language models (VLMs): <b>reasoning</b> that finds events in video with <b style=\"white-space:nowrap\">Qwen3.5-4B</b>, and <b>quantization</b> that compresses <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b> to 3 bits.",
+        "overview": "Two lines of work on VLMs: <b>reasoning</b> that finds events in video with <b style=\"white-space:nowrap\">Qwen3.5-4B</b>, and <b>quantization</b> that compresses <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b> to 3 bits.",
         "cases": [
             {
                 "title": "Finding events in video",
                 "meta": "Personal project",
-                "summary": "Finds an event in video from a single sentence, with false alarms reduced from 49 to 20.",
+                "summary": "A project that finds an event in video from a single sentence, reducing false alarms from 49 with the baseline method to 20.",
                 "preview": {
                     "img": "vlm_video_preview.webp",
                     "alt": "Four frames of a person falling and the attention of the model"

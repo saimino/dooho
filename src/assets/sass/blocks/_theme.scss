@@ -7,7 +7,7 @@
 .prefs-toggle {
     position: absolute;
     top: 1.5rem;
-    right: 1.5rem;
+    right: 3rem;
     z-index: 10;
     display: flex;
     gap: 0.45rem;
@@ -43,6 +43,10 @@
     }
 
     .prefs-theme { padding: 0; font-size: 0.9rem; }
+}
+
+@media #{$media_xl} {
+    .prefs-toggle { right: 2rem; }
 }
 
 @media (max-width: 899.98px) {
