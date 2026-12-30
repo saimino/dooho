@@ -24,8 +24,8 @@
                     "Answer probabilities measured over time suggest two causes.",
                     {
                         "list": [
-                            "<b>Before the event</b>: the probability of yes is already 0.2 to 0.4 (b). A scene where the event is about to happen is easily answered as one where it has happened.",
-                            "<b>After the event</b>: a single picture continues to be judged as the \"after\" state (c). An event that is already over is easily answered as happening now."
+                            "(b) <b>Before the event</b>: the probability of yes is already 0.2 to 0.4. A scene where the event is about to happen is easily answered as one where it has happened.",
+                            "(c) <b>After the event</b>: a single picture continues to be judged as the \"after\" state. An event that is already over is easily answered as happening now."
                         ]
                     },
                     {
