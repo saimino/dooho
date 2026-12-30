@@ -1,20 +1,20 @@
 {
   "files": {
-    "main.css": "/dooho/static/css/main.f5e37aed.chunk.css",
-    "main.js": "/dooho/static/js/main.5ef85311.chunk.js",
-    "main.js.map": "/dooho/static/js/main.5ef85311.chunk.js.map",
+    "main.css": "/dooho/static/css/main.e7e212fb.chunk.css",
+    "main.js": "/dooho/static/js/main.6d2643a1.chunk.js",
+    "main.js.map": "/dooho/static/js/main.6d2643a1.chunk.js.map",
     "runtime-main.js": "/dooho/static/js/runtime-main.eb6a93fb.js",
     "runtime-main.js.map": "/dooho/static/js/runtime-main.eb6a93fb.js.map",
     "static/js/2.1de316f9.chunk.js": "/dooho/static/js/2.1de316f9.chunk.js",
     "static/js/2.1de316f9.chunk.js.map": "/dooho/static/js/2.1de316f9.chunk.js.map",
     "index.html": "/dooho/index.html",
-    "static/css/main.f5e37aed.chunk.css.map": "/dooho/static/css/main.f5e37aed.chunk.css.map",
+    "static/css/main.e7e212fb.chunk.css.map": "/dooho/static/css/main.e7e212fb.chunk.css.map",
     "static/js/2.1de316f9.chunk.js.LICENSE.txt": "/dooho/static/js/2.1de316f9.chunk.js.LICENSE.txt"
   },
   "entrypoints": [
     "static/js/runtime-main.eb6a93fb.js",
     "static/js/2.1de316f9.chunk.js",
-    "static/css/main.f5e37aed.chunk.css",
-    "static/js/main.5ef85311.chunk.js"
+    "static/css/main.e7e212fb.chunk.css",
+    "static/js/main.6d2643a1.chunk.js"
   ]
 }
