@@ -168,7 +168,7 @@
                     },
                     "Text channels are chosen in order of mean square, and the number of channels for image and for text is decided separately at three input positions in each block. The search starts from an even split, measures 4 candidates in each of 5 rounds, and keeps the measured split with the lowest block output error. The total number of 8-bit channels stays the same, so the size stays almost the same.",
                     {
-                        "sub": "Logit KL training (my part)"
+                        "sub": "Logit KL training"
                     },
                     "After block-wise calibration, the transforms and clipping ranges of all 36 blocks are trained together. The loss is the difference (KL) between the next-token distributions of the original and the quantized model. The quantized output of one block is the input of the next, so the error that builds up across blocks enters the loss. I used the 128 calibration images and captions for 48 updates, and no bits are added.",
                     "The method itself is not new. The loss is close to <a href=\"https://arxiv.org/abs/2601.20088\" target=\"_blank\" rel=\"noopener noreferrer\">QAD</a>, and training only the transforms and clipping ranges is close to <a href=\"https://arxiv.org/abs/2501.13987\" target=\"_blank\" rel=\"noopener noreferrer\">OSTQuant</a>. I applied it to a 3-bit VLM and focused on checking how far it helps.",
