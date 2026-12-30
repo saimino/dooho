@@ -135,8 +135,7 @@
                             ]
                         }
                     },
-                    "I also cut the processing time. The text is now written once per input instead of once per event, and the area to enlarge is given in a shorter form. On an RTX 4090, the average time per input went from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases stayed exactly the same.",
-                    "What remains is that the model still answers yes when the event is just about to happen. The new videos also contain only refrigerators, so I have not yet confirmed the same effect on falls."
+                    "I also cut the processing time. The text is now written once per input instead of once per event, and the area to enlarge is given in a shorter form. On an RTX 4090, the average time per input went from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases stayed exactly the same."
                 ]
             },
             {
