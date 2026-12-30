@@ -14,9 +14,15 @@
                 "title": "Finding events in video",
                 "meta": "Personal project",
                 "problem": [
-                    "The goal is to find an event in video and send an alert from <b>a single event sentence</b>, with no extra training. An example is \"A person opens the refrigerator door.\" At first, the model was given the video every 3 seconds and asked once whether the event happened.",
-                    "The model often said yes to things that did not happen. I checked 118 cases on 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, and it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 came from harder clips cut just before or after an event.",
-                    "Measuring the answer probabilities over time shows two things. The probability of yes was already 0.2 to 0.4 before the event began (b), and after the event a single picture kept looking like the \"after\" state (c). This seems to be why a scene where the event is about to happen, or is already over, is easily answered as happening now.",
+                    "The goal is to detect an event in video and send an alert from <b>a single event sentence</b> (e.g. \"A person opens the refrigerator door.\"), with no extra training. The reference method feeds the video to the model every 3 seconds and asks once whether the event happened.",
+                    "The problem with this method is the number of <b>false alarms</b>. On 118 cases from 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 are harder clips cut just before or after an event.",
+                    "Answer probabilities measured over time suggest two causes.",
+                    {
+                        "list": [
+                            "<b>Before the event</b>: the probability of yes is already 0.2 to 0.4 (b). A scene where the event is about to happen is easily answered as one where it has happened.",
+                            "<b>After the event</b>: a single picture continues to be judged as the \"after\" state (c). An event that is already over is easily answered as happening now."
+                        ]
+                    },
                     {
                         "figure": {
                             "img": "vlm_cctv_onset.png",
@@ -30,7 +36,7 @@
                     "I designed <b>the order in which the model reasons and answers</b>. Each input goes through these steps.",
                     {
                         "list": [
-                            "<b>Write, then answer again</b>: the model answers once, writes what happens in the video in order, and answers the same question again with that text attached. If the two answers differ, the result is \"not sure\".",
+                            "<b>Write, then answer again</b>: the model answers once, describes the video in time order, and answers the same question again with that description attached. If the two answers differ, the result is \"not sure\".",
                             "<b>First-picture check</b>: unless the answer is no, the model writes one sentence each for how things look right before and right after the event. If both the first picture of the input and the picture just before the reported start look like \"after\", the event is treated as already over and no alert is sent. The area to look at comes from the attention while reading the event sentence.",
                             "<b>Zoom in and ask again</b>: for the rest, the time and place the model chose are cut from the original video and enlarged, and the same steps are repeated.",
                             "<b>Alert</b>: only if both answers on the enlarged clip are yes, the model is asked for the start and end times and an alert is sent. If the answers differ or are unclear, the case goes to a person."
@@ -41,7 +47,7 @@
                         "figure": {
                             "img": "vlm_cctv_pipeline.webp",
                             "alt": "How one fall video is processed from input to alert",
-                            "caption": "How one fall video is processed. The text in (b) is a mistake the model made at first, and it is corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
+                            "caption": "How one fall video is processed. The description in (b) is a model error, corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     },
                     {
@@ -51,7 +57,7 @@
                             "caption": "Where the model looks in a backward fall video while reading \"A person falls down to the floor.\" From top to bottom: input frames, attention for the event sentence, attention for a general instruction, and the ratio of the two. The light blue box is the area to enlarge. The ratio rises above 1 during the fall (yellow). Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     },
-                    "A push-up video shows how writing first helps. The model first answered that the person fell (probability 0.60). After writing \"He then gets into a push-up position and starts doing push-ups.\", it changed its answer to no (0.84). It also answered no twice on the enlarged clip, so no alert was sent.",
+                    "The push-up video is an example of an error corrected by writing before answering again. The first answer was that the person fell (probability 0.60). With the description \"He then gets into a push-up position and starts doing push-ups.\" attached, the answer changed to no (0.84). Both answers on the enlarged clip were also no, so no alert was sent.",
                     {
                         "figure": {
                             "img": "vlm_cctv_pushup.webp",
@@ -61,7 +67,7 @@
                     }
                 ],
                 "result": [
-                    "False alarms went from <b>49 to 20</b>, while events found went from <b>16 to 15</b> out of 22. On the uncut videos alone, false alarms went from 16 to 5 out of 59 cases without the event.",
+                    "False alarms fell from <b>49 to 20</b>, while events found went from <b>16 to 15</b> out of 22. On the uncut videos alone, false alarms fell from 16 to 5 out of 59 cases without the event.",
                     {
                         "table": {
                             "head": [
@@ -98,11 +104,11 @@
                             ]
                         }
                     },
-                    "Grouping the wrong cases among all 118 by reason, alerts sent after the event was over went from 16 to 4. In return, 3 door openings were missed, mainly because the first-picture check mistook closed glass doors for open ones.",
+                    "By type of error across the 118 cases, alerts sent after the event was over fell from 16 to 4. On the other hand, 3 door openings were missed, mainly because the first-picture check judged closed glass doors to be open.",
                     {
                         "table": {
                             "head": [
-                                "Reason",
+                                "Type of error",
                                 "Ask once",
                                 "Final method"
                             ],
@@ -135,7 +141,7 @@
                             ]
                         }
                     },
-                    "I also cut the processing time. The text is now written once per input instead of once per event, and the area to enlarge is given in a shorter form. On an RTX 4090, the average time per input went from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases stayed exactly the same."
+                    "Processing time was also reduced by generating the description once per input instead of once per event and by giving the area to enlarge in a shorter form. On an RTX 4090, the average time per input fell from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases are identical."
                 ]
             },
             {
@@ -143,12 +149,12 @@
                 "meta": "Team research (QuantLAB)",
                 "problem": [
                     "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reports an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
-                    "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, so by my count it uses <b>4.79 bits</b> per weight on average (1.66 GB). Without the branches, it is 3.34 bits (1.16 GB). We therefore looked for ways to keep the score <b>with fewer bits, without the branches</b>.",
-                    "This setting keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. We looked at two problems.",
+                    "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, which amounts to <b>4.79 bits</b> per weight on average (1.66 GB, our calculation). Without the branches, it is 3.34 bits (1.16 GB). The goal of this work is to keep the score <b>with fewer bits, without the branches</b>.",
+                    "The setting without the branches keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. It has two problems.",
                     {
                         "list": [
                             "<b>The channel split is fixed.</b> The 8-bit channels are split evenly between image and text in all 36 blocks, even if a block needs a different ratio.",
-                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured again with the earlier blocks quantized too, the average block output error grew from 0.083 to <b>0.98</b>."
+                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured with the earlier blocks quantized too, the average block output error rises from 0.083 to <b>0.98</b>."
                         ]
                     },
                     {
@@ -169,8 +175,8 @@
                     {
                         "sub": "Logit KL training"
                     },
-                    "After block-wise calibration, the transforms and clipping ranges of all 36 blocks are trained together. The loss is the difference (KL) between the next-token distributions of the original and the quantized model. The quantized output of one block is the input of the next, so the error that builds up across blocks enters the loss. I used the 128 calibration images and captions for 48 updates, and no bits are added.",
-                    "The method itself is not new. The loss is close to <a href=\"https://arxiv.org/abs/2601.20088\" target=\"_blank\" rel=\"noopener noreferrer\">QAD</a>, and training only the transforms and clipping ranges is close to <a href=\"https://arxiv.org/abs/2501.13987\" target=\"_blank\" rel=\"noopener noreferrer\">OSTQuant</a>. I applied it to a 3-bit VLM and focused on checking how far it helps.",
+                    "After block-wise calibration, the transforms and clipping ranges of all 36 blocks are trained together. The loss is the difference (KL) between the next-token distributions of the original and the quantized model. The quantized output of one block is the input of the next, so the error that builds up across blocks enters the loss. Training uses the 128 calibration images and captions for 48 updates and adds no bits.",
+                    "This method builds on existing work. The loss is close to <a href=\"https://arxiv.org/abs/2601.20088\" target=\"_blank\" rel=\"noopener noreferrer\">QAD</a>, and training only the transforms and clipping ranges is close to <a href=\"https://arxiv.org/abs/2501.13987\" target=\"_blank\" rel=\"noopener noreferrer\">OSTQuant</a>. It was applied to a 3-bit VLM to verify where it is effective.",
                     {
                         "figure": {
                             "img": "vlm_quant_methods.png",
@@ -252,9 +258,9 @@
                     },
                     "The SplitQ paper reports an average of 64.5. The channel split search scored 66.70 and logit KL training 66.09. The evaluation environment differs from the paper, so we compared how much of the score before quantization each one retained: <b>92.1%</b> for SplitQ, <b>93.3%</b> for the channel split search and <b>92.4%</b> for logit KL training. Neither method uses the branches, so both take <b>3.34 bits</b> per weight.",
                     {
-                        "sub": "Four runs of logit KL"
+                        "sub": "Repeated runs of logit KL training (4 runs)"
                     },
-                    "In an earlier setting, I trained four times from the same starting point without the branches and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU, but one of the four runs did not improve.",
+                    "In an earlier setting, the model was trained four times from the same starting point without the branches and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU. One of the four runs did not improve.",
                     {
                         "table": {
                             "head": [
@@ -307,7 +313,7 @@
                     {
                         "sub": "Effect by type of answer"
                     },
-                    "With the model from run 1, I measured the output difference from the original (KL) on images not used for training. It fell by about 27% on captions and multiple choice, but only by 7.5% on short answers. Training on captions alone seems to carry over less to short answers.",
+                    "The output difference from the original (KL) was measured with the model from run 1 on images not used for training. It fell by about 27% on captions and multiple choice, but only by 7.5% on short answers. The smaller effect on short answers is likely because training used captions only.",
                     {
                         "table": {
                             "head": [
@@ -338,7 +344,7 @@
                             ]
                         }
                     },
-                    "In short, the two methods retained 93.3% (channel split search) and 92.4% (logit KL training) of the score before quantization at 3.34 bits per weight, without the branches. Logit KL training moved the output closer to the original, but its effect was small on short answers."
+                    "In conclusion, the two methods retained 93.3% (channel split search) and 92.4% (logit KL training) of the score before quantization at 3.34 bits per weight, without the branches. Logit KL training reduced the output difference from the original, but its effect was small on short answers."
                 ]
             }
         ]
