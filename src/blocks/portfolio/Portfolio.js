@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useT } from '../../i18n/Prefs';
 
 const Html = ({tag: Tag, html, ...rest}) => <Tag {...rest} dangerouslySetInnerHTML={{__html: html}} />;
@@ -39,27 +39,38 @@ const Block = ({b}) => {
 // strings have a built-in sub(), so check the type first
 const isSub = b => typeof b === 'object' && 'sub' in b;
 
-// one line of work inside a card: problem, solution, result
-const Case = ({c, t}) => (
-    <div className="portfolio-case">
-        <div className="case-head">
-            <h6>{c.title}</h6>
-            <p className="portfolio-period">{c.meta}</p>
-        </div>
-        {['problem', 'solution', 'result'].map(step => (
-            <div className="case-step" key={step}>
-                <p className="case-label">{t(step)}</p>
-                {c[step].map((b, i, all) => {
-                    if (i > 0 && isSub(all[i - 1])) return null;
-                    // keep a sub heading and the block after it on the same page
-                    return isSub(b)
-                        ? <div className="case-keep" key={i}><Block b={b} /><Block b={all[i + 1]} /></div>
-                        : <Block key={i} b={b} />;
-                })}
+// one line of work inside a card, folded until its title is clicked (always open in print)
+const Case = ({c, t, id}) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className={'portfolio-case' + (open ? ' open' : '')}>
+            <div className="case-head">
+                <h6>
+                    <button type="button" className="case-toggle" aria-expanded={open} aria-controls={id}
+                            onClick={() => setOpen(!open)}>
+                        <svg className="case-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1 L8 5 L2.5 9 Z" /></svg>
+                        {c.title}
+                    </button>
+                </h6>
+                <p className="portfolio-period">{c.meta}</p>
             </div>
-        ))}
-    </div>
-);
+            <div className="case-body" id={id}>
+                {['problem', 'solution', 'result'].map(step => (
+                    <div className="case-step" key={step}>
+                        <p className="case-label">{t(step)}</p>
+                        {c[step].map((b, i, all) => {
+                            if (i > 0 && isSub(all[i - 1])) return null;
+                            // keep a sub heading and the block after it on the same page
+                            return isSub(b)
+                                ? <div className="case-keep" key={i}><Block b={b} /><Block b={all[i + 1]} /></div>
+                                : <Block key={i} b={b} />;
+                        })}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
 
 const Portfolio = ({PortfolioItemData}) => {
     const t = useT();
@@ -108,7 +119,7 @@ const Portfolio = ({PortfolioItemData}) => {
                             <h6>{t('overview')}</h6>
                             <p className="portfolio-overview" dangerouslySetInnerHTML={{__html: item.overview}} />
 
-                            {item.cases && item.cases.map((c, index) => <Case key={index} c={c} t={t} />)}
+                            {item.cases && item.cases.map((c, index) => <Case key={index} c={c} t={t} id={'case-' + index} />)}
 
                             {item.roles && (
                                 <div className="portfolio-role">

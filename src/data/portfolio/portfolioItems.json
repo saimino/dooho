@@ -6,15 +6,15 @@
         "title": "VLM Reasoning and Quantization",
         "period": "Personal project and team research (QuantLAB) · Oct 2026 ~ Present",
         "links": {},
-        "heroTitle": "Small VLMs",
-        "heroSub": "Reasoning over CCTV video and 3-bit quantization",
-        "overview": "Two lines of work on small vision-language models (VLMs): <b>reasoning</b> that finds events in CCTV video with <b style=\"white-space:nowrap\">Qwen3.5-4B</b>, and <b>quantization</b> that compresses <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b> to 3 bits.",
+        "heroTitle": "Vision-Language Models",
+        "heroSub": "Reasoning over video and 3-bit quantization",
+        "overview": "Two lines of work on vision-language models (VLMs): <b>reasoning</b> that finds events in video with <b style=\"white-space:nowrap\">Qwen3.5-4B</b>, and <b>quantization</b> that compresses <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b> to 3 bits.",
         "cases": [
             {
-                "title": "Finding events in CCTV video",
+                "title": "Finding events in video",
                 "meta": "Personal project · Qwen3.5-4B, no extra training",
                 "problem": [
-                    "The goal is to find an event in CCTV video and send an alert from <b>a single event sentence</b>, with no extra training. An example is \"A person opens the refrigerator door.\" At first, the model was given the video every 3 seconds and asked once whether the event happened.",
+                    "The goal is to find an event in video and send an alert from <b>a single event sentence</b>, with no extra training. An example is \"A person opens the refrigerator door.\" At first, the model was given the video every 3 seconds and asked once whether the event happened.",
                     "The model often said yes to things that did not happen. I checked 118 cases on 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, and it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 came from harder clips cut just before or after an event.",
                     "Measuring the answer probabilities over time shows two things. The probability of yes was already 0.2 to 0.4 before the event began (b), and after the event a single picture kept looking like the \"after\" state (c). This seems to be why a scene where the event is about to happen, or is already over, is easily answered as happening now.",
                     {
@@ -27,7 +27,7 @@
                     }
                 ],
                 "solution": [
-                    "Instead of training the model, I changed <b>the order in which it answers</b>. Each input goes through these steps.",
+                    "I designed <b>the order in which the model reasons and answers</b>. Each input goes through these steps.",
                     {
                         "list": [
                             "<b>Write, then answer again</b>: the model answers once, writes what happens in the video in order, and answers the same question again with that text attached. If the two answers differ, the result is \"not sure\".",
@@ -41,7 +41,14 @@
                         "figure": {
                             "img": "vlm_cctv_pipeline.webp",
                             "alt": "How one fall video is processed from input to alert",
-                            "caption": "How one fall video is processed. The text in (b) is a mistake the model made at first, and it is corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>, Copyright (c) 2024 Ekram Alam, <a href=\"https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos/blob/master/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">MIT License</a>. The face is blurred."
+                            "caption": "How one fall video is processed. The text in (b) is a mistake the model made at first, and it is corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
+                        }
+                    },
+                    {
+                        "figure": {
+                            "img": "vlm_cctv_attention.webp",
+                            "alt": "Attention heatmaps showing where the model looks over time in a backward fall video",
+                            "caption": "Where the model looks in a backward fall video while reading \"A person falls down to the floor.\" From top to bottom: input frames, attention for the event sentence, attention for a general instruction, and the ratio of the two. The light blue box is the area to enlarge. The ratio rises above 1 during the fall (yellow). Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     },
                     "A push-up video shows how writing first helps. The model first answered that the person fell (probability 0.60). After writing \"He then gets into a push-up position and starts doing push-ups.\", it changed its answer to no (0.84). It also answered no twice on the enlarged clip, so no alert was sent.",
@@ -49,7 +56,7 @@
                         "figure": {
                             "img": "vlm_cctv_pushup.webp",
                             "alt": "Frames, attention, answer probability and alert for a push-up video",
-                            "caption": "Values over time for the same push-up video. The first answer alone favors yes around 5 seconds (blue line), but no alert was sent. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>, Copyright (c) 2024 Ekram Alam, <a href=\"https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos/blob/master/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">MIT License</a>. The face is blurred."
+                            "caption": "Values over time for the same push-up video. The first answer alone favors yes around 5 seconds (blue line), but no alert was sent. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     }
                 ],
@@ -138,7 +145,13 @@
                 "problem": [
                     "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reports an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
                     "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, so by my count it uses <b>4.79 bits</b> per weight on average (1.66 GB). Without the branches, it is 3.34 bits (1.16 GB). We therefore looked for ways to keep the score <b>with fewer bits, without the branches</b>.",
-                    "This setting keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. The problem is that <b>each block is calibrated on its own</b>. Calibration takes the input from the original model and only reduces the output error of one block. Measured again with the earlier blocks quantized too, the average block output error grew from 0.083 to <b>0.98</b>.",
+                    "This setting keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. We looked at two problems.",
+                    {
+                        "list": [
+                            "<b>The channel split is fixed.</b> The 8-bit channels are split evenly between image and text in all 36 blocks, even if a block needs a different ratio.",
+                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured again with the earlier blocks quantized too, the average block output error grew from 0.083 to <b>0.98</b>."
+                        ]
+                    },
                     {
                         "figure": {
                             "img": "vlm_quant_block_error.png",
@@ -151,16 +164,19 @@
                 ],
                 "solution": [
                     {
+                        "sub": "Channel split search"
+                    },
+                    "Text channels are chosen in order of mean square, and the number of channels for image and for text is decided separately at three input positions in each block. The search starts from an even split, measures 4 candidates in each of 5 rounds, and keeps the measured split with the lowest block output error. The total number of 8-bit channels stays the same, so the size stays almost the same.",
+                    {
                         "sub": "Logit KL training (my part)"
                     },
                     "After block-wise calibration, the transforms and clipping ranges of all 36 blocks are trained together. The loss is the difference (KL) between the next-token distributions of the original and the quantized model. The quantized output of one block is the input of the next, so the error that builds up across blocks enters the loss. I used the 128 calibration images and captions for 48 updates, and no bits are added.",
                     "The method itself is not new. The loss is close to <a href=\"https://arxiv.org/abs/2601.20088\" target=\"_blank\" rel=\"noopener noreferrer\">QAD</a>, and training only the transforms and clipping ranges is close to <a href=\"https://arxiv.org/abs/2501.13987\" target=\"_blank\" rel=\"noopener noreferrer\">OSTQuant</a>. I applied it to a 3-bit VLM and focused on checking how far it helps.",
                     {
                         "figure": {
-                            "img": "vlm_quant_logit_kl.png",
-                            "alt": "Logit KL training, which matches the next-token probabilities of the original and the quantized model",
-                            "caption": "The original model stays fixed, and the transforms and clipping ranges of all 36 blocks are updated together so that the next-token probabilities of the quantized model move closer to the original. The bars are only an illustration.",
-                            "wide": true
+                            "img": "vlm_quant_methods.png",
+                            "alt": "Channel split search for each block and logit KL training",
+                            "caption": "(a) An example from the first block, searching how to split 124 8-bit channels between image and text. It comes from a separate search record with 256 samples. (b) The output probabilities of the quantized model are matched to the original."
                         }
                     }
                 ],
@@ -208,6 +224,18 @@
                                     "92.1%"
                                 ],
                                 [
+                                    "Channel split search",
+                                    "3.34",
+                                    "40.11",
+                                    "74.46",
+                                    "74.04",
+                                    "74.50",
+                                    "64.84",
+                                    "72.25",
+                                    "<b>66.70</b>",
+                                    "<b>93.3%</b>"
+                                ],
+                                [
                                     "Logit KL training",
                                     "3.34",
                                     "39.44",
@@ -220,10 +248,10 @@
                                     "<b>92.4%</b>"
                                 ]
                             ],
-                            "note": "The first two rows are values reported in the paper, and logit KL training was evaluated directly (29,693 items). Bits are the average per weight in the linear layers of the language decoder. Retained is the share of the average before quantization measured in the same environment (70.0 in the paper, 71.50 in ours). SEED was evaluated on its image items (SEED-I), and the paper does not say which items it used."
+                            "note": "The first two rows are values reported in the paper, and the last two were evaluated directly (29,693 items). Bits are the average per weight in the linear layers of the language decoder, averaged over the possible splits for the channel split search. Retained is the share of the average before quantization measured in the same environment (70.0 in the paper, 71.50 in ours). SEED was evaluated on its image items (SEED-I), and the paper does not say which items it used."
                         }
                     },
-                    "The SplitQ paper reports an average of 64.5, and logit KL training scored 66.09. The two were evaluated in different environments, so I compared how much of the score before quantization each one retained: <b>92.1%</b> for SplitQ and <b>92.4%</b> for logit KL training. Logit KL training does not use the branches, so it takes <b>3.34 bits</b> per weight.",
+                    "The SplitQ paper reports an average of 64.5. The channel split search scored 66.70 and logit KL training 66.09. The evaluation environment differs from the paper, so we compared how much of the score before quantization each one retained: <b>92.1%</b> for SplitQ, <b>93.3%</b> for the channel split search and <b>92.4%</b> for logit KL training. Neither method uses the branches, so both take <b>3.34 bits</b> per weight.",
                     {
                         "sub": "Four runs of logit KL"
                     },
@@ -311,7 +339,7 @@
                             ]
                         }
                     },
-                    "In short, logit KL training retained 92.4% of the score before quantization at 3.34 bits per weight, without the branches. The output moved closer to the original, but the effect was small on short answers."
+                    "In short, the two methods retained 93.3% (channel split search) and 92.4% (logit KL training) of the score before quantization at 3.34 bits per weight, without the branches. Logit KL training moved the output closer to the original, but its effect was small on short answers."
                 ]
             }
         ]

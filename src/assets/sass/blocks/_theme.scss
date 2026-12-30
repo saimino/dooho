@@ -136,7 +136,8 @@ $dk-muted:     #9aa0a6;
             .portfolio-case {
                 border-color: $dk-border;
                 .case-step { color: $dk-text; b { color: $dk-strong; } }
-                .case-label { color: #8ab4f8; }
+                .case-label, .case-toggle:hover { color: #8ab4f8; }
+                .case-toggle:focus-visible { outline-color: #8ab4f8; }
                 .case-keep .case-sub { color: $dk-strong; }
                 .case-figure { img { border-color: $dk-border; } figcaption { color: $dk-muted; } }
                 .case-table { th, td { border-color: $dk-border; } .case-note, th { color: $dk-muted; } }

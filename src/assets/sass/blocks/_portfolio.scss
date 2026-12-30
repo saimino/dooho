@@ -458,7 +458,34 @@
     .case-head {
         margin-bottom: 1.2rem;
         h6 { margin: 0 0 0.15rem; font-size: 1.15rem; }
+        .portfolio-period { padding-left: 1.5rem; }
     }
+    &:not(.open) .case-head { margin-bottom: 0; }
+    &:not(.open) .case-body { display: none; }
+
+    .case-toggle {
+        display: flex;
+        align-items: baseline;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        &:hover { color: #2f74d0; }
+        &:focus-visible { outline: 2px solid #2f74d0; outline-offset: 4px; border-radius: 4px; }
+    }
+    .case-arrow {
+        flex: none;
+        width: 0.8rem;
+        height: 0.8rem;
+        margin-right: 0.7rem;
+        fill: currentColor;
+        transition: transform 0.15s;
+    }
+    &.open .case-arrow { transform: rotate(90deg); }
 
     .case-step {
         margin-bottom: 1.9rem;
@@ -539,14 +566,17 @@
         margin-top: 0.9rem;
         padding-top: 0.7rem;
 
-        .case-head { margin-bottom: 0.5rem; break-inside: avoid; break-after: avoid; }
+        // the PDF always shows the full text, without the arrow
+        &:not(.open) .case-body { display: block; }
+        .case-arrow { display: none; }
+        .case-head .portfolio-period { padding-left: 0; }
+        &:not(.open) .case-head, .case-head { margin-bottom: 0.5rem; break-inside: avoid; break-after: avoid; }
         .case-step {
             margin-bottom: 0.8rem;
             > p, .case-keep > p { margin-bottom: 0.4rem !important; line-height: 1.55; orphans: 2; widows: 2; }
             > ul { margin-bottom: 0.4rem; }
             li { line-height: 1.5; break-inside: avoid; }
         }
-        & + .portfolio-case { break-before: page; border-top: 0; margin-top: 0; }
         .case-label { break-after: avoid; }
         .case-keep { break-inside: avoid; }
         .case-keep .case-sub { margin-top: 0.6rem; margin-bottom: 0.15rem !important; }
