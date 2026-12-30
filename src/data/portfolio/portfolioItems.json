@@ -136,8 +136,9 @@
                 "title": "3-bit quantization",
                 "meta": "Team research (QuantLAB) · Qwen2.5-VL-3B, 3-bit weights and activations, a few channels at 8 bits",
                 "problem": [
-                    "Quantizing the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits, for both the weights and activations of its linear layers, shrinks those weights from 5.55 GB to 1.16 GB by calculation, but the average over six benchmarks dropped from <b>71.50 to 66.28</b>. The 16-bit extra branches of SplitQ bring it back to 67.69, but the weights grow to 1.66 GB. We therefore looked for ways to raise the score <b>at the same size</b>, without the branches.",
-                    "This setting keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. We looked at two problems.",
+                    "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reports an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
+                    "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, so by my count it uses <b>4.79 bits</b> per weight on average (1.66 GB). Without the branches, it is 3.34 bits (1.16 GB). We therefore looked for ways to keep the score <b>with fewer bits, without the branches</b>.",
+                    "The public code keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. We looked at two problems.",
                     {
                         "list": [
                             "<b>The channel split is fixed.</b> The 8-bit channels are split evenly between image and text in all 36 blocks, even if a block needs a different ratio.",
@@ -148,7 +149,7 @@
                         "figure": {
                             "img": "vlm_quant_block_error.png",
                             "alt": "Output error of the 36 blocks, with only that block quantized and with all earlier blocks quantized",
-                            "caption": "Output error of each block (log scale, 128 calibration samples). Dashed: only that block is quantized. Solid: all earlier blocks are quantized too. Measured on a model calibrated separately with the same setting as the baseline.",
+                            "caption": "Output error of each block (log scale, 128 calibration samples). Dashed: only that block is quantized. Solid: all earlier blocks are quantized too. Measured on a separately calibrated model, using SplitQ without the branches.",
                             "wide": true
                         }
                     },
@@ -158,7 +159,7 @@
                     {
                         "sub": "Channel split search"
                     },
-                    "Text channels are chosen in order of mean square, and the number of channels for image and for text is decided separately at three input positions in each block. The search starts from an even split, measures 4 candidates in each of 5 rounds, and keeps the measured split with the lowest block output error. The total number of 8-bit channels stays the same, so the size does not grow.",
+                    "Text channels are chosen in order of mean square, and the number of channels for image and for text is decided separately at three input positions in each block. The search starts from an even split, measures 4 candidates in each of 5 rounds, and keeps the measured split with the lowest block output error. The total number of 8-bit channels stays the same, so the size stays almost the same.",
                     {
                         "sub": "Logit KL training (my part)"
                     },
@@ -174,97 +175,130 @@
                 ],
                 "result": [
                     {
-                        "sub": "Full evaluation (29,693 items)"
+                        "sub": "Comparison with SplitQ"
                     },
                     {
                         "table": {
                             "head": [
                                 "Setting",
-                                "Weights",
+                                "Bits",
                                 "MMMU",
                                 "ScienceQA",
                                 "TextVQA",
                                 "OCRBench",
                                 "VizWiz",
-                                "SEED-I",
-                                "Average"
+                                "SEED",
+                                "Average",
+                                "Drop"
                             ],
                             "rows": [
                                 [
+                                    "Paper: before quantization",
+                                    "16",
+                                    "42.2",
+                                    "81.9",
+                                    "77.9",
+                                    "79.3",
+                                    "69.1",
+                                    "69.9",
+                                    "70.0",
+                                    ""
+                                ],
+                                [
+                                    "Paper: SplitQ (baseline)",
+                                    "n/a",
+                                    "39.8",
+                                    "70.6",
+                                    "71.2",
+                                    "74.5",
+                                    "63.4",
+                                    "67.2",
+                                    "64.5",
+                                    "−5.5"
+                                ],
+                                [
                                     "Before quantization",
-                                    "5.55 GB",
+                                    "16",
                                     "46.78",
                                     "82.67",
                                     "77.76",
                                     "78.50",
                                     "68.74",
                                     "74.56",
-                                    "71.50"
+                                    "71.50",
+                                    ""
                                 ],
                                 [
-                                    "3-bit with extra branches (SplitQ)",
-                                    "1.66 GB",
+                                    "SplitQ public code",
+                                    "4.79",
                                     "40.89",
                                     "76.73",
                                     "75.23",
                                     "74.70",
                                     "65.49",
                                     "73.08",
-                                    "67.69"
+                                    "67.69",
+                                    "−3.81"
                                 ],
                                 [
-                                    "3-bit without branches (baseline)",
-                                    "1.16 GB",
+                                    "Branches removed only",
+                                    "3.34",
                                     "39.11",
                                     "75.01",
                                     "73.47",
                                     "74.40",
                                     "63.86",
                                     "71.85",
-                                    "66.28"
+                                    "66.28",
+                                    "−5.22"
                                 ],
                                 [
                                     "Text channel criterion only",
-                                    "1.16 GB",
+                                    "3.34",
                                     "40.44",
                                     "75.08",
                                     "74.16",
                                     "74.20",
                                     "64.11",
                                     "72.46",
-                                    "66.74"
+                                    "66.74",
+                                    "−4.76"
                                 ],
                                 [
                                     "Channel split search",
-                                    "1.16 GB",
+                                    "3.34~3.38",
                                     "40.11",
                                     "74.46",
                                     "74.04",
                                     "74.50",
                                     "64.84",
                                     "72.25",
-                                    "<b>66.70</b>"
+                                    "<b>66.70</b>",
+                                    "<b>−4.80</b>"
                                 ],
                                 [
                                     "Logit KL training",
-                                    "1.16 GB",
+                                    "3.34",
                                     "39.44",
                                     "75.15",
                                     "71.99",
                                     "74.60",
                                     "62.34",
                                     "73.02",
-                                    "<b>66.09</b>"
+                                    "<b>66.09</b>",
+                                    "<b>−5.41</b>"
                                 ]
                             ],
-                            "note": "Weights are the calculated size of the linear layers in the language decoder. Each 3-bit setting was calibrated separately."
+                            "note": "The first two rows are values reported in the paper. The rest were evaluated in one environment (29,693 items). Bits are the average per weight in the linear layers of the language decoder. Drop is the difference from the average before quantization in the same environment. SEED was evaluated on its image items (SEED-I), and the paper does not say which items it used."
                         }
                     },
-                    "Both methods stayed at 1.16 GB. Compared with the baseline, the average was 0.42 points higher for the channel split search and 0.19 points lower for logit KL. Calibrating the baseline again with the same setting changed a five-task average by 0.61 points, so <b>neither result is a clear difference</b>. Changing only the text channel criterion, with the split fixed at half, also scored 66.74, so an extra gain from the search was not confirmed.",
+                    "Against the <b>64.5</b> reported in the SplitQ paper, the channel split search scored <b>66.70</b> (2.2 points higher) and logit KL scored <b>66.09</b> (1.6 points higher). The evaluation environments differ, and so do the scores before quantization (70.0 in the paper, 71.50 in ours), so we also compared the drop caused by quantization: 5.5 points in the SplitQ paper, <b>4.80</b> for the channel split search and <b>5.41</b> for logit KL.",
+                    "Calibrated in the same environment, the public SplitQ code scored 67.69, which is 0.99 and 1.60 points above the two methods, but it uses 4.79 bits per weight. The two methods stay under 3.4 bits, so their weights are <b>about 30% smaller</b>.",
+                    "Not all of the gain over the paper comes from the two methods. Only removing the branches already scored 66.28, so adding each method changed the score by +0.42 (channel split search) and −0.19 (logit KL). These are smaller than the change from calibrating the same setting again (0.61 on a five-task average). Changing only the text channel criterion, with the split fixed at half, also scored 66.74.",
                     {
                         "sub": "Four runs of logit KL"
                     },
-                    "In an earlier setting, I trained four times from the same starting point and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU, but one of the four runs did not improve.",
+                    "In an earlier setting, I trained four times from the same starting point without the branches and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU, but one of the four runs did not improve.",
                     {
                         "table": {
                             "head": [
@@ -311,7 +345,7 @@
                                     "<b>+0.83</b>"
                                 ]
                             ],
-                            "note": "The earlier setting kept the large-value channels at 4 bits instead of 8 and used different test items, so the scores cannot be compared with the full evaluation. In the MMMU column, only the starting point is a score and the rest are changes from it."
+                            "note": "The earlier setting kept the large-value channels at 4 bits instead of 8 and used different test items, so the scores cannot be compared with those in the SplitQ comparison. In the MMMU column, only the starting point is a score and the rest are changes from it."
                         }
                     },
                     {
@@ -348,7 +382,7 @@
                             ]
                         }
                     },
-                    "In short, logit KL brought the output closer to the original without adding bits, but it did not raise the average of the six benchmarks in the current setting."
+                    "In short, the two methods scored 66.70 and 66.09 with under 3.4 bits per weight and no branches, above the 64.5 of the SplitQ paper. Logit KL brought the output closer to the original, but in the current setting it did not raise the average above only removing the branches."
                 ]
             }
         ]
