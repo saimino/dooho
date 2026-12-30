@@ -1,4 +1,5 @@
-The video frames in vlm_cctv_pipeline.webp, vlm_cctv_attention.webp and vlm_cctv_pushup.webp come from GMDCSA24
+The video frames in vlm_cctv_pipeline.webp, vlm_cctv_attention.webp, vlm_cctv_pushup.webp and
+vlm_video_preview.webp come from GMDCSA24
 (https://doi.org/10.5281/zenodo.12921216), used under the license below. The frames were resized and the faces were blurred.
 
 MIT License

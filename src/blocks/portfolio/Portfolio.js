@@ -53,7 +53,11 @@ const Case = ({c, t, id}) => {
                     </button>
                 </h6>
                 <p className="portfolio-period">{c.meta}</p>
+                <p className="case-summary">{c.summary}</p>
             </div>
+            {/* shown while folded; the button above does the same for the keyboard */}
+            <img className="case-preview" src={process.env.PUBLIC_URL + '/assets/img/projects/' + c.preview.img}
+                 alt={c.preview.alt} width="2000" height="660" onClick={() => setOpen(true)} />
             <div className="case-body" id={id}>
                 {['problem', 'solution', 'result'].map(step => (
                     <div className="case-step" key={step}>
