@@ -464,18 +464,6 @@
     &:not(.open) .case-body { display: none; }
 
     .case-summary { margin: 0.5rem 0 0 !important; padding-left: 1.5rem; color: #3c3c3a; }
-    .case-preview {
-        display: block;
-        width: 100%;
-        height: auto;
-        margin-top: 0.9rem;
-        padding: 0.6rem;
-        background: #fff;
-        border: 1px solid #e3e3df;
-        border-radius: 12px;
-        cursor: pointer;
-    }
-    &.open .case-preview { display: none; }
 
     .case-toggle {
         display: flex;
@@ -582,7 +570,7 @@
 
         // the PDF always shows the full text, without the arrow
         &:not(.open) .case-body { display: block; }
-        .case-arrow, .case-preview { display: none; }
+        .case-arrow { display: none; }
         .case-summary { margin-top: 0.2rem !important; padding-left: 0; }
         .case-head .portfolio-period { padding-left: 0; }
         &:not(.open) .case-head, .case-head { margin-bottom: 0.5rem; break-inside: avoid; break-after: avoid; }

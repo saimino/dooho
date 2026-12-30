@@ -140,7 +140,6 @@ $dk-muted:     #9aa0a6;
             .portfolio-case {
                 border-color: $dk-border;
                 .case-summary { color: $dk-text; }
-                .case-preview { border-color: $dk-border; }
                 .case-step { color: $dk-text; b { color: $dk-strong; } }
                 .case-label, .case-toggle:hover { color: #8ab4f8; }
                 .case-toggle:focus-visible { outline-color: #8ab4f8; }

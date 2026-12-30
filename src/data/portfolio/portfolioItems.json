@@ -14,10 +14,6 @@
                 "title": "Finding events in video",
                 "meta": "Personal project",
                 "summary": "Worked on finding an event in video from a single sentence, and reduced false alarms from 49 with the baseline method to 20.",
-                "preview": {
-                    "img": "vlm_video_preview.webp",
-                    "alt": "Four frames of a person falling and the attention of the model"
-                },
                 "problem": [
                     "The goal is to detect an event in video and send an alert from <b>a single event sentence</b> (e.g. \"A person opens the refrigerator door.\"), with no extra training. The reference method feeds the video to the model every 3 seconds and asks once whether the event happened.",
                     "The problem with this method was the number of <b>false alarms</b>. On 118 cases from 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 were harder clips cut just before or after an event.",
@@ -153,10 +149,6 @@
                 "title": "3-bit quantization",
                 "meta": "Team research (QuantLAB)",
                 "summary": "Reduced a VLM to 3.34 bits per weight while keeping up to 93.3% of the score before quantization.",
-                "preview": {
-                    "img": "vlm_quant_preview.png",
-                    "alt": "Bar charts of bits per weight and the share of the score kept after quantization"
-                },
                 "problem": [
                     "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reported an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
                     "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, which amounts to <b>4.79 bits</b> per weight on average (1.66 GB, our calculation). Without the branches, it is 3.34 bits (1.16 GB). The goal of this work is to keep the score <b>with fewer bits, without the branches</b>.",
