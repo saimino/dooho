@@ -8,14 +8,350 @@
         "links": {},
         "heroTitle": "Small VLMs",
         "heroSub": "Reasoning over CCTV video and 3-bit quantization",
-        "overview": "Two lines of work on small vision-language models (VLMs). The first is <b>reasoning</b>: finding events such as falls in CCTV video with <b>Qwen3.5-4B</b>, without extra training. The second is <b>quantization</b>: compressing <b>Qwen2.5-VL-3B</b> to <b>3-bit weights and 3-bit activations (W3A3)</b> with a few outlier channels kept at 8 bits, evaluated on six benchmarks (29,693 items).",
-        "roles": [
-            "<b>Reasoning, before the answer</b>: the model first writes what happens in the video in order, then answers yes, no, or cannot be determined with those notes. On 48 development cases, correct results went from <b>36 to 41</b> compared with asking once, and false alarms went from <b>6 to 2</b> out of the 23 cases without the event. The final check on a separate set of 49 cases is still to be done.",
-            "<b>Reasoning, a second look</b>: if the answers before and after writing differ, or it cannot tell, the model chooses the part to look at again and answers from that part at a higher frame rate. Cases that are still unclear go to a person.",
-            "<b>Quantization, smaller model</b>: SplitQ, the method we started from, adds 16-bit low-rank branches to recover accuracy. Calibrating without them cut the decoder weights from <b>1.66 GB to 1.16 GB</b> by calculation (5.55 GB before quantization), while the six-benchmark average went from <b>67.69 to 66.28</b> (71.50 before quantization).",
-            "<b>Quantization, method comparison</b>: compared about 20 ways to choose outlier channels and to calibrate the model. The highest W3A3 average without the branches was <b>67.09</b>. Calibrating one setting twice changed the average by <b>1.61 points</b>, so I compare new methods against this difference."
-        ],
-        "rolesTitle": "What I Did"
+        "overview": "Two lines of work on small vision-language models (VLMs): <b>reasoning</b> that finds events in CCTV video with <b style=\"white-space:nowrap\">Qwen3.5-4B</b>, and <b>quantization</b> that compresses <b style=\"white-space:nowrap\">Qwen2.5-VL-3B</b> to 3 bits.",
+        "cases": [
+            {
+                "title": "Finding events in CCTV video",
+                "meta": "Personal project · Qwen3.5-4B, no extra training",
+                "problem": [
+                    "The goal is to find an event in CCTV video and send an alert from <b>a single event sentence</b>, with no extra training. An example is \"A person opens the refrigerator door.\" At first, the model was given the video every 3 seconds and asked once whether the event happened.",
+                    "The model often said yes to things that did not happen. I checked 118 cases on 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, and it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 came from harder clips cut just before or after an event.",
+                    "Measuring the answer probabilities over time shows two things. The probability of yes was already 0.2 to 0.4 before the event began (b), and after the event a single picture kept looking like the \"after\" state (c). This seems to be why a scene where the event is about to happen, or is already over, is easily answered as happening now.",
+                    {
+                        "figure": {
+                            "img": "vlm_cctv_onset.png",
+                            "alt": "Average curves of attention, first-answer probability and before or after state, aligned to event onset",
+                            "caption": "Average curves over 25 example events, aligned to the event onset (0 s). (a) Where in time the model looks while reading the event sentence, (b) the probability of the first answer from the last 6 seconds, (c) whether a single picture looks like before or after the event.",
+                            "wide": true
+                        }
+                    }
+                ],
+                "solution": [
+                    "Instead of training the model, I changed <b>the order in which it answers</b>. Each input goes through these steps.",
+                    {
+                        "list": [
+                            "<b>Write, then answer again</b>: the model answers once, writes what happens in the video in order, and answers the same question again with that text attached. If the two answers differ, the result is \"not sure\".",
+                            "<b>First-picture check</b>: unless the answer is no, the model writes one sentence each for how things look right before and right after the event. If both the first picture of the input and the picture just before the reported start look like \"after\", the event is treated as already over and no alert is sent. The area to look at comes from the attention while reading the event sentence.",
+                            "<b>Zoom in and ask again</b>: for the rest, the time and place the model chose are cut from the original video and enlarged, and the same steps are repeated.",
+                            "<b>Alert</b>: only if both answers on the enlarged clip are yes, the model is asked for the start and end times and an alert is sent. If the answers differ or are unclear, the case goes to a person."
+                        ]
+                    },
+                    "The answer the model picks is used as it is, so there is no probability threshold to tune for each event.",
+                    {
+                        "figure": {
+                            "img": "vlm_cctv_pipeline.webp",
+                            "alt": "How one fall video is processed from input to alert",
+                            "caption": "How one fall video is processed. The text in (b) is a mistake the model made at first, and it is corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>, Copyright (c) 2024 Ekram Alam, <a href=\"https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos/blob/master/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">MIT License</a>. The face is blurred."
+                        }
+                    },
+                    "A push-up video shows how writing first helps. The model first answered that the person fell (probability 0.60). After writing \"He then gets into a push-up position and starts doing push-ups.\", it changed its answer to no (0.84). It also answered no twice on the enlarged clip, so no alert was sent.",
+                    {
+                        "figure": {
+                            "img": "vlm_cctv_pushup.webp",
+                            "alt": "Frames, attention, answer probability and alert for a push-up video",
+                            "caption": "Values over time for the same push-up video. The first answer alone favors yes around 5 seconds (blue line), but no alert was sent. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>, Copyright (c) 2024 Ekram Alam, <a href=\"https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos/blob/master/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">MIT License</a>. The face is blurred."
+                        }
+                    }
+                ],
+                "result": [
+                    "False alarms went from <b>49 to 20</b>, while events found went from <b>16 to 15</b> out of 22. On the uncut videos alone, false alarms went from 16 to 5 out of 59 cases without the event.",
+                    {
+                        "table": {
+                            "head": [
+                                "Method (added one by one)",
+                                "Events found (of 22)",
+                                "False alarms (of 96)",
+                                "Requests to a person"
+                            ],
+                            "rows": [
+                                [
+                                    "Ask once",
+                                    "16",
+                                    "49",
+                                    "0"
+                                ],
+                                [
+                                    "+ write and answer again, zoom",
+                                    "16",
+                                    "38",
+                                    "15"
+                                ],
+                                [
+                                    "+ confirm every yes",
+                                    "18",
+                                    "30",
+                                    "27"
+                                ],
+                                [
+                                    "+ first-picture check (final)",
+                                    "<b>15</b>",
+                                    "<b>20</b>",
+                                    "<b>16</b>"
+                                ]
+                            ]
+                        }
+                    },
+                    "Grouping the wrong cases among all 118 by reason, alerts sent after the event was over went from 16 to 4. In return, 3 door openings were missed, mainly because the first-picture check mistook closed glass doors for open ones.",
+                    {
+                        "table": {
+                            "head": [
+                                "Reason",
+                                "Ask once",
+                                "Final method"
+                            ],
+                            "rows": [
+                                [
+                                    "Alert before the event",
+                                    "22",
+                                    "14"
+                                ],
+                                [
+                                    "Alert after the event",
+                                    "16",
+                                    "4"
+                                ],
+                                [
+                                    "Alert in a video where the event never happens",
+                                    "19",
+                                    "6"
+                                ],
+                                [
+                                    "No alert",
+                                    "0",
+                                    "3"
+                                ],
+                                [
+                                    "Total (of 118)",
+                                    "57",
+                                    "<b>27</b>"
+                                ]
+                            ]
+                        }
+                    },
+                    "I also cut the processing time. The text is now written once per input instead of once per event, and the area to enlarge is given in a shorter form. On an RTX 4090, the average time per input went from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases stayed exactly the same.",
+                    "What remains is that the model still answers yes when the event is just about to happen. The new videos also contain only refrigerators, so I have not yet confirmed the same effect on falls."
+                ]
+            },
+            {
+                "title": "3-bit quantization",
+                "meta": "Team research (QuantLAB) · Qwen2.5-VL-3B, 3-bit weights and activations, a few channels at 8 bits",
+                "problem": [
+                    "Quantizing the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits, for both the weights and activations of its linear layers, shrinks those weights from 5.55 GB to 1.16 GB by calculation, but the average over six benchmarks dropped from <b>71.50 to 66.28</b>. The 16-bit extra branches of SplitQ bring it back to 67.69, but the weights grow to 1.66 GB. We therefore looked for ways to raise the score <b>at the same size</b>, without the branches.",
+                    "This setting keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. We looked at two problems.",
+                    {
+                        "list": [
+                            "<b>The channel split is fixed.</b> The 8-bit channels are split evenly between image and text in all 36 blocks, even if a block needs a different ratio.",
+                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured again with the earlier blocks quantized too, the average block output error grew from 0.083 to <b>0.98</b>."
+                        ]
+                    },
+                    {
+                        "figure": {
+                            "img": "vlm_quant_block_error.png",
+                            "alt": "Output error of the 36 blocks, with only that block quantized and with all earlier blocks quantized",
+                            "caption": "Output error of each block (log scale, 128 calibration samples). Dashed: only that block is quantized. Solid: all earlier blocks are quantized too. Measured on a model calibrated separately with the same setting as the baseline.",
+                            "wide": true
+                        }
+                    },
+                    "The error is largest in the blocks near the output: the last 6 blocks account for 82% of the average of 0.98. In other experiments of the team, however, reducing this error did not raise the scores, so it cannot be named as the cause of the drop."
+                ],
+                "solution": [
+                    {
+                        "sub": "Channel split search"
+                    },
+                    "Text channels are chosen in order of mean square, and the number of channels for image and for text is decided separately at three input positions in each block. The search starts from an even split, measures 4 candidates in each of 5 rounds, and keeps the measured split with the lowest block output error. The total number of 8-bit channels stays the same, so the size does not grow.",
+                    {
+                        "sub": "Logit KL training (my part)"
+                    },
+                    "After block-wise calibration, the transforms and clipping ranges of all 36 blocks are trained together. The loss is the difference (KL) between the next-token distributions of the original and the quantized model. The quantized output of one block is the input of the next, so the error that builds up across blocks enters the loss. I used the 128 calibration images and captions for 48 updates, and no bits are added.",
+                    "The method itself is not new. The loss is close to <a href=\"https://arxiv.org/abs/2601.20088\" target=\"_blank\" rel=\"noopener noreferrer\">QAD</a>, and training only the transforms and clipping ranges is close to <a href=\"https://arxiv.org/abs/2501.13987\" target=\"_blank\" rel=\"noopener noreferrer\">OSTQuant</a>. I applied it to a 3-bit VLM and focused on checking how far it helps.",
+                    {
+                        "figure": {
+                            "img": "vlm_quant_methods.png",
+                            "alt": "Channel split search for each block and logit KL training",
+                            "caption": "(a) An example from the first block, searching how to split 124 8-bit channels between image and text. It comes from a separate search record with 256 samples. (b) The output probabilities of the quantized model are matched to the original."
+                        }
+                    }
+                ],
+                "result": [
+                    {
+                        "sub": "Full evaluation (29,693 items)"
+                    },
+                    {
+                        "table": {
+                            "head": [
+                                "Setting",
+                                "Weights",
+                                "MMMU",
+                                "ScienceQA",
+                                "TextVQA",
+                                "OCRBench",
+                                "VizWiz",
+                                "SEED-I",
+                                "Average"
+                            ],
+                            "rows": [
+                                [
+                                    "Before quantization",
+                                    "5.55 GB",
+                                    "46.78",
+                                    "82.67",
+                                    "77.76",
+                                    "78.50",
+                                    "68.74",
+                                    "74.56",
+                                    "71.50"
+                                ],
+                                [
+                                    "3-bit with extra branches (SplitQ)",
+                                    "1.66 GB",
+                                    "40.89",
+                                    "76.73",
+                                    "75.23",
+                                    "74.70",
+                                    "65.49",
+                                    "73.08",
+                                    "67.69"
+                                ],
+                                [
+                                    "3-bit without branches (baseline)",
+                                    "1.16 GB",
+                                    "39.11",
+                                    "75.01",
+                                    "73.47",
+                                    "74.40",
+                                    "63.86",
+                                    "71.85",
+                                    "66.28"
+                                ],
+                                [
+                                    "Text channel criterion only",
+                                    "1.16 GB",
+                                    "40.44",
+                                    "75.08",
+                                    "74.16",
+                                    "74.20",
+                                    "64.11",
+                                    "72.46",
+                                    "66.74"
+                                ],
+                                [
+                                    "Channel split search",
+                                    "1.16 GB",
+                                    "40.11",
+                                    "74.46",
+                                    "74.04",
+                                    "74.50",
+                                    "64.84",
+                                    "72.25",
+                                    "<b>66.70</b>"
+                                ],
+                                [
+                                    "Logit KL training",
+                                    "1.16 GB",
+                                    "39.44",
+                                    "75.15",
+                                    "71.99",
+                                    "74.60",
+                                    "62.34",
+                                    "73.02",
+                                    "<b>66.09</b>"
+                                ]
+                            ],
+                            "note": "Weights are the calculated size of the linear layers in the language decoder. Each 3-bit setting was calibrated separately."
+                        }
+                    },
+                    "Both methods stayed at 1.16 GB. Compared with the baseline, the average was 0.42 points higher for the channel split search and 0.19 points lower for logit KL. Calibrating the baseline again with the same setting changed a five-task average by 0.61 points, so <b>neither result is a clear difference</b>. Changing only the text channel criterion, with the split fixed at half, also scored 66.74, so an extra gain from the search was not confirmed.",
+                    {
+                        "sub": "Four runs of logit KL"
+                    },
+                    "In an earlier setting, I trained four times from the same starting point and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU, but one of the four runs did not improve.",
+                    {
+                        "table": {
+                            "head": [
+                                "Run",
+                                "MMMU",
+                                "Average of five",
+                                "Change from start"
+                            ],
+                            "rows": [
+                                [
+                                    "Starting point",
+                                    "35.78",
+                                    "62.96",
+                                    ""
+                                ],
+                                [
+                                    "Run 1",
+                                    "+3.4",
+                                    "64.22",
+                                    "+1.25"
+                                ],
+                                [
+                                    "Run 2",
+                                    "+2.7",
+                                    "63.75",
+                                    "+0.79"
+                                ],
+                                [
+                                    "Run 3",
+                                    "+1.8",
+                                    "62.95",
+                                    "−0.01"
+                                ],
+                                [
+                                    "Run 4",
+                                    "+4.7",
+                                    "64.27",
+                                    "+1.31"
+                                ],
+                                [
+                                    "Average of four",
+                                    "<b>+3.1</b>",
+                                    "<b>63.80</b>",
+                                    "<b>+0.83</b>"
+                                ]
+                            ],
+                            "note": "The earlier setting kept the large-value channels at 4 bits instead of 8 and used different test items, so the scores cannot be compared with the full evaluation. In the MMMU column, only the starting point is a score and the rest are changes from it."
+                        }
+                    },
+                    {
+                        "sub": "Effect by type of answer"
+                    },
+                    "With the model from run 1, I measured the output difference from the original (KL) on images not used for training. It fell by about 27% on captions and multiple choice, but only by 7.5% on short answers. Training on captions alone seems to carry over less to short answers.",
+                    {
+                        "table": {
+                            "head": [
+                                "Type of answer",
+                                "KL before",
+                                "KL after",
+                                "Change"
+                            ],
+                            "rows": [
+                                [
+                                    "Captions",
+                                    "0.239",
+                                    "0.175",
+                                    "−27.0%"
+                                ],
+                                [
+                                    "Multiple choice",
+                                    "0.146",
+                                    "0.105",
+                                    "−27.7%"
+                                ],
+                                [
+                                    "Short answers",
+                                    "0.234",
+                                    "0.217",
+                                    "−7.5%"
+                                ]
+                            ]
+                        }
+                    },
+                    "In short, logit KL brought the output closer to the original without adding bits, but it did not raise the average of the six benchmarks in the current setting."
+                ]
+            }
+        ]
     },
     {
         "logo": "M",
