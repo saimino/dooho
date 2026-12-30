@@ -139,7 +139,7 @@ html { overflow-y: scroll; }
 
 /* ---------- print: hide sidebar, full-width content ---------- */
 /* print: A4, sized so that the Home page fills four pages */
-@page { size: A4; margin: 11mm 15mm 10mm; }
+@page { size: A4; margin: 11mm 14mm 10mm; }
 
 @media print {
     html {

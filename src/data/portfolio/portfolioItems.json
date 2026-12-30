@@ -13,19 +13,19 @@
             {
                 "title": "Finding events in video",
                 "meta": "Personal project",
-                "summary": "A project that finds an event in video from a single sentence, reducing false alarms from 49 with the baseline method to 20.",
+                "summary": "Worked on finding an event in video from a single sentence, and reduced false alarms from 49 with the baseline method to 20.",
                 "preview": {
                     "img": "vlm_video_preview.webp",
                     "alt": "Four frames of a person falling and the attention of the model"
                 },
                 "problem": [
                     "The goal is to detect an event in video and send an alert from <b>a single event sentence</b> (e.g. \"A person opens the refrigerator door.\"), with no extra training. The reference method feeds the video to the model every 3 seconds and asks once whether the event happened.",
-                    "The problem with this method is the number of <b>false alarms</b>. On 118 cases from 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 are harder clips cut just before or after an event.",
-                    "Answer probabilities measured over time suggest two causes.",
+                    "The problem with this method was the number of <b>false alarms</b>. On 118 cases from 60 refrigerator videos (RetailAction dataset) that were not used to choose the method, it raised a false alarm in <b>49</b> of the 96 cases without the event. Of these, 33 were harder clips cut just before or after an event.",
+                    "Answer probabilities measured over time suggested two causes.",
                     {
                         "list": [
-                            "(b) <b>Before the event</b>: the probability of yes is already 0.2 to 0.4. A scene where the event is about to happen is easily answered as one where it has happened.",
-                            "(c) <b>After the event</b>: a single picture continues to be judged as the \"after\" state. An event that is already over is easily answered as happening now."
+                            "(b) <b>Before the event</b>: the probability of yes was already 0.2 to 0.4. A scene where the event was about to happen was easily answered as one where it had happened.",
+                            "(c) <b>After the event</b>: a single picture continued to be judged as the \"after\" state. An event that was already over was easily answered as happening now."
                         ]
                     },
                     {
@@ -52,14 +52,14 @@
                         "figure": {
                             "img": "vlm_cctv_pipeline.webp",
                             "alt": "How one fall video is processed from input to alert",
-                            "caption": "How one fall video is processed. The description in (b) is a model error, corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
+                            "caption": "How one fall video is processed. The description in (b) was a model error, corrected in (e) after zooming in. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     },
                     {
                         "figure": {
                             "img": "vlm_cctv_attention.webp",
                             "alt": "Attention heatmaps showing where the model looks over time in a backward fall video",
-                            "caption": "Where the model looks in a backward fall video while reading \"A person falls down to the floor.\" From top to bottom: input frames, attention for the event sentence, attention for a general instruction, and the ratio of the two. The light blue box is the area to enlarge. The ratio rises above 1 during the fall (yellow). Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
+                            "caption": "Where the model looks in a backward fall video while reading \"A person falls down to the floor.\" From top to bottom: input frames, attention for the event sentence, attention for a general instruction, and the ratio of the two. The light blue box is the area to enlarge. The ratio rose above 1 during the fall (yellow). Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     },
                     "The push-up video is an example of an error corrected by writing before answering again. The first answer was that the person fell (probability 0.60). With the description \"He then gets into a push-up position and starts doing push-ups.\" attached, the answer changed to no (0.84). Both answers on the enlarged clip were also no, so no alert was sent.",
@@ -67,7 +67,7 @@
                         "figure": {
                             "img": "vlm_cctv_pushup.webp",
                             "alt": "Frames, attention, answer probability and alert for a push-up video",
-                            "caption": "Values over time for the same push-up video. The first answer alone favors yes around 5 seconds (blue line), but no alert was sent. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
+                            "caption": "Values over time for the same push-up video. The first answer alone favored yes around 5 seconds (blue line), but no alert was sent. Video: <a href=\"https://doi.org/10.5281/zenodo.12921216\" target=\"_blank\" rel=\"noopener noreferrer\">GMDCSA24</a>"
                         }
                     }
                 ],
@@ -146,25 +146,25 @@
                             ]
                         }
                     },
-                    "Processing time was also reduced by generating the description once per input instead of once per event and by giving the area to enlarge in a shorter form. On an RTX 4090, the average time per input fell from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases are identical."
+                    "Processing time was also reduced by generating the description once per input instead of once per event and by giving the area to enlarge in a shorter form. On an RTX 4090, the average time per input fell from 1.7 to 1.2 seconds without zoom and from 6.6 to 5.0 seconds with zoom (two refrigerator events). The answers and alerts on the 110 example cases were identical."
                 ]
             },
             {
                 "title": "3-bit quantization",
                 "meta": "Team research (QuantLAB)",
-                "summary": "Reduces a VLM to 3.34 bits per weight while keeping up to 93.3% of the score before quantization.",
+                "summary": "Reduced a VLM to 3.34 bits per weight while keeping up to 93.3% of the score before quantization.",
                 "preview": {
                     "img": "vlm_quant_preview.png",
                     "alt": "Bar charts of bits per weight and the share of the score kept after quantization"
                 },
                 "problem": [
-                    "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reports an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
+                    "This work quantizes the weights and activations of the linear layers in the language decoder of <b>Qwen2.5-VL-3B</b> to 3 bits. The baseline is the existing method <a href=\"https://arxiv.org/abs/2605.19929\" target=\"_blank\" rel=\"noopener noreferrer\">SplitQ</a>, whose paper reported an average over six benchmarks of 70.0 before quantization and <b>64.5</b> at 3 bits.",
                     "SplitQ adds extra branches to the 3-bit weights. The public code stores them at 16 bits by default, which amounts to <b>4.79 bits</b> per weight on average (1.66 GB, our calculation). Without the branches, it is 3.34 bits (1.16 GB). The goal of this work is to keep the score <b>with fewer bits, without the branches</b>.",
                     "The setting without the branches keeps only the channels with especially large values (6.1% of the weights) at 8 bits and quantizes the rest to 3 bits. It has two problems.",
                     {
                         "list": [
                             "<b>The channel split is fixed.</b> The 8-bit channels are split evenly between image and text in all 36 blocks, even if a block needs a different ratio.",
-                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured with the earlier blocks quantized too, the average block output error rises from 0.083 to <b>0.98</b>."
+                            "<b>Each block is calibrated on its own.</b> Calibration takes the input from the original model and only reduces the output error of one block. Measured with the earlier blocks quantized too, the average block output error rose from 0.083 to <b>0.98</b>."
                         ]
                     },
                     {
@@ -175,7 +175,7 @@
                             "wide": true
                         }
                     },
-                    "The error is largest in the blocks near the output: the last 6 blocks account for 82% of the average of 0.98. In other experiments of the team, however, reducing this error did not raise the scores, so it cannot be named as the cause of the drop."
+                    "The error was largest in the blocks near the output: the last 6 blocks accounted for 82% of the average of 0.98. In other experiments of the team, however, reducing this error did not raise the scores, so it could not be named as the cause of the drop."
                 ],
                 "solution": [
                     {
@@ -266,64 +266,11 @@
                             "note": "The first two rows are values reported in the paper, and the last two were evaluated directly (29,693 items). Bits are the average per weight in the linear layers of the language decoder, averaged over the possible splits for the channel split search. Retained is the share of the average before quantization measured in the same environment (70.0 in the paper, 71.50 in ours). SEED was evaluated on its image items (SEED-I), and the paper does not say which items it used."
                         }
                     },
-                    "The SplitQ paper reports an average of 64.5. The channel split search scored 66.70 and logit KL training 66.09. The evaluation environment differs from the paper, so we compared how much of the score before quantization each one retained: <b>92.1%</b> for SplitQ, <b>93.3%</b> for the channel split search and <b>92.4%</b> for logit KL training. Neither method uses the branches, so both take <b>3.34 bits</b> per weight.",
-                    {
-                        "sub": "Repeated runs of logit KL training (4 runs)"
-                    },
-                    "In an earlier setting, the model was trained four times from the same starting point without the branches and evaluated on five tasks (4,900 items). The average rose by <b>0.83 points</b>, mostly on MMMU. One of the four runs did not improve.",
-                    {
-                        "table": {
-                            "head": [
-                                "Run",
-                                "MMMU",
-                                "Average of five",
-                                "Change from start"
-                            ],
-                            "rows": [
-                                [
-                                    "Starting point",
-                                    "35.78",
-                                    "62.96",
-                                    ""
-                                ],
-                                [
-                                    "Run 1",
-                                    "+3.4",
-                                    "64.22",
-                                    "+1.25"
-                                ],
-                                [
-                                    "Run 2",
-                                    "+2.7",
-                                    "63.75",
-                                    "+0.79"
-                                ],
-                                [
-                                    "Run 3",
-                                    "+1.8",
-                                    "62.95",
-                                    "−0.01"
-                                ],
-                                [
-                                    "Run 4",
-                                    "+4.7",
-                                    "64.27",
-                                    "+1.31"
-                                ],
-                                [
-                                    "Average of four",
-                                    "<b>+3.1</b>",
-                                    "<b>63.80</b>",
-                                    "<b>+0.83</b>"
-                                ]
-                            ],
-                            "note": "The earlier setting kept the large-value channels at 4 bits instead of 8 and used different test items, so the scores cannot be compared with those in the SplitQ comparison. In the MMMU column, only the starting point is a score and the rest are changes from it."
-                        }
-                    },
+                    "The SplitQ paper reported an average of 64.5. The channel split search scored 66.70 and logit KL training 66.09. The evaluation environment differed from the paper, so we compared how much of the score before quantization each one retained: <b>92.1%</b> for SplitQ, <b>93.3%</b> for the channel split search and <b>92.4%</b> for logit KL training. Neither method used the branches, so both took <b>3.34 bits</b> per weight.",
                     {
                         "sub": "Effect by type of answer"
                     },
-                    "The output difference from the original (KL) was measured with the model from run 1 on images not used for training. It fell by about 27% on captions and multiple choice, but only by 7.5% on short answers. The smaller effect on short answers is likely because training used captions only.",
+                    "The output difference from the original (KL) was measured on images not used for training, with a model trained by logit KL in an earlier setting that kept the large-value channels at 4 bits. It fell by about 27% on captions and multiple choice, but only by 7.5% on short answers. The smaller effect on short answers was likely because training used captions only.",
                     {
                         "table": {
                             "head": [
